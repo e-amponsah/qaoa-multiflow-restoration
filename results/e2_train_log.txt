@@ -1,0 +1,11 @@
+=== experiments/e2_train.py (16:18:13)
+12 development instances at F=3
+onehot_penalty  p=1: ramp(16.0,1.5) CVaR 1.6759 -> trained 1.6354 [29 evals, 1s]
+onehot_penalty  p=2: interp         CVaR 1.7798 -> trained 0.9019 [300 evals, 21s]
+onehot_penalty  p=3: interp         CVaR 0.9169 -> trained 0.8674 [300 evals, 36s]
+onehot_xy       p=1: ramp(8.0,0.2)  CVaR 0.5168 -> trained 0.5020 [85 evals, 2s]
+onehot_xy       p=2: interp         CVaR 0.5318 -> trained 0.4666 [158 evals, 8s]
+onehot_xy       p=3: interp         CVaR 0.5153 -> trained 0.4590 [239 evals, 18s]
+binary          p=1: ramp(8.0,0.2)  CVaR 0.5173 -> trained 0.5042 [83 evals, 1s]
+binary          p=2: interp         CVaR 0.5399 -> trained 0.4552 [169 evals, 3s]
+binary          p=3: interp         CVaR 0.5291 -> trained 0.4463 [300 evals, 5s]

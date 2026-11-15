@@ -1,0 +1,78 @@
+{
+ "backend": "aqt:ibex-q1",
+ "shots": 500,
+ "plan": "Public Plan",
+ "priority": "Standard Queue",
+ "basis": [
+  "rz",
+  "rx",
+  "ry",
+  "cx"
+ ],
+ "jobs": [
+  {
+   "name": "polska_0.7_srlg_1_p1",
+   "job_id": "18422818-a050-43e0-8cb9-74586d41ebd1",
+   "preparation_id": "820cc1c3-5ff2-43f7-a7ae-a7e36e31aed7",
+   "credits": 8,
+   "ops": {
+    "rz": 14,
+    "cx": 12,
+    "ry": 8,
+    "rx": 8,
+    "measure": 8,
+    "barrier": 1
+   },
+   "cx": 12,
+   "submitted_utc": "2026-11-12T13:42:58.149102+00:00"
+  },
+  {
+   "name": "polska_0.7_srlg_1_p2",
+   "job_id": "ed4640ae-5360-4ae8-9958-78c45dc0cfb4",
+   "preparation_id": "b12f44d2-d390-4f5e-a409-012ceab46eec",
+   "credits": 8,
+   "ops": {
+    "rz": 31,
+    "cx": 22,
+    "rx": 13,
+    "ry": 12,
+    "measure": 8,
+    "barrier": 1
+   },
+   "cx": 22,
+   "submitted_utc": "2026-11-12T13:42:59.984869+00:00"
+  },
+  {
+   "name": "polska_0.9_srlg_0_p1",
+   "job_id": "73c3a406-6940-4889-951c-99402bf40688",
+   "preparation_id": "da8d0973-61aa-4e14-b17d-868b33a8fbab",
+   "credits": 8,
+   "ops": {
+    "cx": 110,
+    "rz": 46,
+    "ry": 8,
+    "rx": 8,
+    "measure": 8,
+    "barrier": 1
+   },
+   "cx": 110,
+   "submitted_utc": "2026-11-12T13:43:05.072293+00:00"
+  },
+  {
+   "name": "polska_0.9_srlg_0_p2",
+   "job_id": "1d823e2d-c1a9-4942-9509-dff2c3733f9c",
+   "preparation_id": "2196b3a3-adbf-4df6-981c-3134985cbda9",
+   "credits": 8,
+   "ops": {
+    "cx": 217,
+    "rz": 104,
+    "ry": 20,
+    "rx": 13,
+    "measure": 8,
+    "barrier": 1
+   },
+   "cx": 217,
+   "submitted_utc": "2026-11-12T13:43:10.022675+00:00"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper below."
+title: "Encoding Matters: code and data"
+type: software
+license: MIT
+date-released: 2026-11-26
+authors:
+  - given-names: Elliot
+    family-names: Amponsah
+  - given-names: Hamida Abdoulwassi
+    family-names: Goni
+  - given-names: Godfred Manu Addo
+    family-names: Boakye
+  - given-names: Anthony Nana
+    family-names: Boakye
+  - given-names: Prince Winston
+    family-names: Ashiagbor
+  - given-names: Maxine
+    family-names: Vroom
+  - given-names: Dickson Marfo
+    family-names: Fosu
+  - given-names: Justice Owusu
+    family-names: Agyemang
+  - given-names: Jerry John
+    family-names: Kponyo
+preferred-citation:
+  type: conference-paper
+  title: "Encoding Matters: Exact Capacity Penalties and Qubit Encodings for QAOA-Based Multi-Flow Failure Restoration"
+  collection-title: "IEEE Vehicular Communications Conference (VCC) 2027 (submitted)"
+  year: 2027
+  authors:
+    - given-names: Elliot
+      family-names: Amponsah
+    - given-names: Hamida Abdoulwassi
+      family-names: Goni
+    - given-names: Godfred Manu Addo
+      family-names: Boakye
+    - given-names: Anthony Nana
+      family-names: Boakye
+    - given-names: Prince Winston
+      family-names: Ashiagbor
+    - given-names: Maxine
+      family-names: Vroom
+    - given-names: Dickson Marfo
+      family-names: Fosu
+    - given-names: Justice Owusu
+      family-names: Agyemang
+    - given-names: Jerry John
+      family-names: Kponyo

@@ -1,0 +1,11 @@
+The results and hardware data in this repository (results/, hardware/e5_circuits/ and the generated
+files in paper/) are licensed under the Creative Commons Attribution 4.0 International licence
+(CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+
+You may share and adapt them for any purpose, provided you give appropriate credit by citing the paper
+(see CITATION.cff) and indicate if changes were made.
+
+Copyright (c) 2026 the authors listed in CITATION.cff.
+
+The SNDlib/TopoHub topology files are not part of this repository and remain under their own terms
+(see data/README.md).

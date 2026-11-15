@@ -1,0 +1,15 @@
+# Python
+.venv/
+.venv-oq/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Downloaded topology data (fetch with data/fetch_data.py)
+data/sndlib_topohub/*.json
+
+# Credentials must never be committed
+.env
+*.env
+qiskit-ibm.json
+*credentials*

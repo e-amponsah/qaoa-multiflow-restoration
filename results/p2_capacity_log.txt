@@ -1,0 +1,92 @@
+=== experiments/p2_capacity_encoding_choice.py (16:17:14)
+F=3: 71 dev instances (7s)
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+F=4: 72 dev instances (12s)
+F=5: 72 dev instances (16s)
+F=6: 72 dev instances (22s)
+F=8: 72 dev instances (35s)
+F=10: 72 dev instances (47s)
+
+== Structure: median [max] per F, encoding, method ==
+                               n  qubits_med  qubits_max  terms_med  terms_max  degree_max  cover_exceeded
+F  enc            method                                                                                  
+3  binary         cover       71         6.0           6       31.0       63.0         6.0        0.000000
+                  slack       71        21.0          44        NaN        NaN         NaN        0.000000
+                  unbalanced  71         6.0           6       32.0       36.0         4.0        0.000000
+   onehot_penalty cover       71        12.0          12       42.0       84.0         3.0        0.000000
+                  slack       71        27.0          50        NaN        NaN         2.0        0.000000
+                  unbalanced  71        12.0          12       46.0       57.0         2.0        0.000000
+   onehot_xy      cover       71        12.0          12       24.0       66.0         3.0        0.000000
+                  slack       71        27.0          50        NaN        NaN         2.0        0.000000
+                  unbalanced  71        12.0          12       32.0       48.0         2.0        0.000000
+4  binary         cover       72         8.0           8       43.5      255.0         8.0        0.000000
+                  slack       72        24.0          55        NaN        NaN         NaN        0.000000
+                  unbalanced  72         8.0           8       51.0       66.0         4.0        0.000000
+   onehot_penalty cover       72        16.0          16       64.5      283.0         4.0        0.000000
+                  slack       72        32.0          63        NaN        NaN         2.0        0.000000
+                  unbalanced  72        16.0          16       65.0       94.0         2.0        0.000000
+   onehot_xy      cover       72        16.0          16       40.5      259.0         4.0        0.000000
+                  slack       72        32.0          63        NaN        NaN         2.0        0.000000
+                  unbalanced  72        16.0          16       46.5       82.0         2.0        0.000000
+5  binary         cover       72        10.0          10      105.0     1023.0        10.0        0.013889
+                  slack       72        29.5          58        NaN        NaN         NaN        0.000000
+                  unbalanced  72        10.0          10       85.0      105.0         4.0        0.000000
+   onehot_penalty cover       72        20.0          20      117.0     1058.0         5.0        0.000000
+                  slack       72        39.5          68        NaN        NaN         2.0        0.000000
+                  unbalanced  72        20.0          20      104.0      140.0         2.0        0.000000
+   onehot_xy      cover       72        20.0          20       87.0     1028.0         5.0        0.000000
+                  slack       72        39.5          68        NaN        NaN         2.0        0.000000
+                  unbalanced  72        20.0          20       81.0      125.0         2.0        0.000000
+6  binary         cover       72        12.0          12      275.0     4095.0        12.0        0.013889
+                  slack       72        35.0          70        NaN        NaN         NaN        0.000000
+                  unbalanced  72        12.0          12      122.5      153.0         4.0        0.000000
+   onehot_penalty cover       72        24.0          24      259.5     1789.0         6.0        0.000000
+                  slack       72        47.0          82        NaN        NaN         2.0        0.000000
+                  unbalanced  72        24.0          24      132.0      195.0         2.0        0.000000
+   onehot_xy      cover       72        24.0          24      223.5     1753.0         6.0        0.000000
+                  slack       72        47.0          82        NaN        NaN         2.0        0.000000
+                  unbalanced  72        24.0          24      104.5      177.0         2.0        0.000000
+8  binary         cover       72        16.0          16      982.5    44826.0        16.0        0.500000
+                  slack       72        49.0          77        NaN        NaN         NaN        0.000000
+                  unbalanced  72        16.0          16      227.0      272.0         4.0        0.000000
+   onehot_penalty cover       72        32.0          32      487.5     7769.0         8.0        0.250000
+                  slack       72        65.0          93        NaN        NaN         2.0        0.000000
+                  unbalanced  72        32.0          32      235.5      332.0         2.0        0.000000
+   onehot_xy      cover       72        32.0          32      439.5     7721.0         8.0        0.250000
+                  slack       72        65.0          93        NaN        NaN         2.0        0.000000
+                  unbalanced  72        32.0          32      202.5      308.0         2.0        0.000000
+10 binary         cover       72        20.0          20     1756.5    27697.0        18.0        0.722222
+                  slack       72        55.0         116        NaN        NaN         NaN        0.000000
+                  unbalanced  72        20.0          20      362.0      416.0         4.0        0.000000
+   onehot_penalty cover       72        40.0          40     1267.5     4593.0         9.0        0.444444
+                  slack       72        75.0         136        NaN        NaN         2.0        0.000000
+                  unbalanced  72        40.0          40      351.5      505.0         2.0        0.000000
+   onehot_xy      cover       72        40.0          40     1207.5     4533.0         9.0        0.444444
+                  slack       72        75.0         136        NaN        NaN         2.0        0.000000
+                  unbalanced  72        40.0          40      307.0      475.0         2.0        0.000000
+
+== Unbalanced: ground-state optimal / feasible rate, best 3 (l1,l2) per F ==
+ F norm   l1    l2  optimal  feasible  gap_mean
+ 3  raw 10.0  10.0    0.423     0.746    -0.037
+ 3 norm 10.0  10.0    0.380     0.761    -0.058
+ 3 norm  1.0   1.0    0.366     0.465    -0.247
+ 4 norm  1.0   1.0    0.375     0.556    -0.189
+ 4 norm  3.0   3.0    0.347     0.639    -0.130
+ 4  raw  3.0   3.0    0.347     0.597    -0.106
+ 5 norm 10.0  10.0    0.278     0.708    -0.076
+ 5  raw 10.0  10.0    0.236     0.681    -0.056
+ 5  raw  3.0   1.0    0.208     0.542    -0.172
+ 6 norm  1.0   1.0    0.125     0.361    -0.315
+ 6  raw 10.0  30.0    0.125     0.472    -0.023
+ 6  raw 10.0 100.0    0.125     0.264    -0.047
+
+Best single (l1,l2) pooled over F<=6:
+                optimal  feasible  gap_mean
+norm l1   l2                               
+norm 10.0 10.0    0.261     0.728    -0.054
+     1.0  1.0     0.258     0.415    -0.258
+raw  10.0 10.0    0.258     0.714    -0.023
+norm 3.0  3.0     0.230     0.498    -0.204
+     0.3  0.3     0.223     0.251    -0.279
+
+total 57s

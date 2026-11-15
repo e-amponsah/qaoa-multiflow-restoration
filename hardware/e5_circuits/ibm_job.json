@@ -1,0 +1,110 @@
+{
+ "job_id": "dbqs4dok09pc73atq16g",
+ "device": "ibm_kingston",
+ "shots": 4096,
+ "submitted_utc": "2026-11-12T13:42:14.824583+00:00",
+ "calibration_last_update": "2026-11-12 11:47:46+00:00",
+ "options": {
+  "dynamical_decoupling": false,
+  "twirling": false,
+  "mitigation": "none"
+ },
+ "circuits": [
+  {
+   "name": "polska_0.7_srlg_1_p1",
+   "twoq": 12,
+   "esp": 0.919144345212338,
+   "depth": 27,
+   "layout": [
+    67,
+    57,
+    68,
+    69,
+    65,
+    66,
+    149,
+    148
+   ]
+  },
+  {
+   "name": "polska_0.7_srlg_1_p2",
+   "twoq": 22,
+   "esp": 0.8975307687088914,
+   "depth": 49,
+   "layout": [
+    67,
+    57,
+    68,
+    69,
+    65,
+    66,
+    148,
+    149
+   ]
+  },
+  {
+   "name": "nobel-germany_0.7_srlg_5_p1",
+   "twoq": 44,
+   "esp": 0.8761755094778393,
+   "depth": 132,
+   "layout": [
+    144,
+    143,
+    142,
+    141,
+    149,
+    148,
+    88,
+    89
+   ]
+  },
+  {
+   "name": "nobel-germany_0.7_srlg_5_p2",
+   "twoq": 80,
+   "esp": 0.8153876504293275,
+   "depth": 266,
+   "layout": [
+    144,
+    142,
+    143,
+    136,
+    148,
+    149,
+    89,
+    88
+   ]
+  },
+  {
+   "name": "polska_0.9_srlg_0_p1",
+   "twoq": 184,
+   "esp": 0.637870905896159,
+   "depth": 499,
+   "layout": [
+    22,
+    23,
+    4,
+    5,
+    2,
+    1,
+    16,
+    3
+   ]
+  },
+  {
+   "name": "polska_0.9_srlg_0_p2",
+   "twoq": 366,
+   "esp": 0.43750326070550305,
+   "depth": 971,
+   "layout": [
+    3,
+    16,
+    2,
+    1,
+    4,
+    5,
+    23,
+    22
+   ]
+  }
+ ]
+}

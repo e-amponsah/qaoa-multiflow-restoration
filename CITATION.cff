@@ -3,7 +3,8 @@ message: "If you use this code or data, please cite the paper below."
 title: "Encoding Matters: code and data"
 type: software
 license: MIT
-date-released: 2026-11-26
+repository-code: "https://github.com/e-amponsah/qaoa-multiflow-restoration"
+date-released: 2026-11-15
 authors:
   - given-names: Elliot
     family-names: Amponsah

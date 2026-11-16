@@ -4,7 +4,7 @@ Code, results and hardware data for the paper
 
 > E. Amponsah, H. A. Goni, G. M. A. Boakye, A. N. Boakye, P. W. Ashiagbor, M. Vroom, D. M. Fosu,
 > J. O. Agyemang and J. J. Kponyo, "Encoding Matters: Exact Capacity Penalties and Qubit Encodings for
-> QAOA-Based Multi-Flow Failure Restoration," submitted to IEEE VCC 2027.
+> QAOA-Based Multi-Flow Failure Restoration," manuscript under review, 2026.
 
 When several flows must be rerouted after a link, node or SRLG failure, they compete for the remaining
 capacity. We formulate their joint restoration as an unsplittable candidate-path assignment problem for

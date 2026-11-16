@@ -25,10 +25,10 @@ authors:
   - given-names: Jerry John
     family-names: Kponyo
 preferred-citation:
-  type: conference-paper
+  type: unpublished
   title: "Encoding Matters: Exact Capacity Penalties and Qubit Encodings for QAOA-Based Multi-Flow Failure Restoration"
-  collection-title: "IEEE Vehicular Communications Conference (VCC) 2027 (submitted)"
-  year: 2027
+  notes: "Manuscript under review."
+  year: 2026
   authors:
     - given-names: Elliot
       family-names: Amponsah

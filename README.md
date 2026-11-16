@@ -1,5 +1,7 @@
 # Encoding Matters: QAOA-based multi-flow failure restoration
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24272705.svg)](https://doi.org/10.5281/zenodo.24272705)
+
 Code, results and hardware data for the paper
 
 > E. Amponsah, H. A. Goni, G. M. A. Boakye, A. N. Boakye, P. W. Ashiagbor, M. Vroom, D. M. Fosu,

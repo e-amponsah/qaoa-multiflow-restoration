@@ -79,6 +79,17 @@ def e1():
         "greedy suboptimal share among coupled instances, polska+nobel rho>=0.7", "pct")
     put("EoneGreedyGapMedCoupled", c[~c.greedy_optimal].greedy_gap.median(), "e1_raw.csv",
         "median greedy gap when suboptimal (coupled, polska+nobel, rho>=0.7)", "pct1")
+    # service outcome where sequential CSPF is suboptimal (decision flows only)
+    sv = c[~c.greedy_optimal]
+    put("EoneSvcN", len(sv), "e1_raw.csv", "coupled instances (polska+nobel, rho>=0.7) where greedy is suboptimal", "int")
+    put("EoneSvcMoreDrops", (sv.greedy_dropped > sv.opt_dropped).mean(), "e1_raw.csv",
+        "share of those where greedy drops more flows than the optimum", "pct")
+    put("EoneSvcFewerDrops", (sv.greedy_dropped < sv.opt_dropped).mean(), "e1_raw.csv",
+        "share of those where greedy drops fewer flows than the optimum", "pct")
+    put("EoneSvcRestOpt", sv.opt_restored.mean(), "e1_raw.csv",
+        "mean share of decision-flow demand restored by the optimum (same instances)", "pct")
+    put("EoneSvcRestGreedy", sv.greedy_restored.mean(), "e1_raw.csv",
+        "mean share of decision-flow demand restored by greedy (same instances)", "pct")
     o = d[~d.topo.isin(QUANTUM_TOPOS)]
     put("EoneCoupledOther", o.coupled.mean(), "e1_raw.csv", "share coupled, geant+janos-us", "pct")
     put("EoneMilpMsMax", 1000 * d.opt_time_s.max(), "e1_raw.csv", "max candidate-MILP time (ms), E1", "int")
@@ -92,6 +103,11 @@ def e2():
     m = q.merge(c[k + ["uniform_p_opt", "uniform_tts99"]], on=k)
     m["amp"] = m.p_opt / m.uniform_p_opt
     put("EtwoInstances", c.shape[0], "e2_classical.csv", "E2 evaluation instances (48 per F)", "int")
+    rq = q[(q.method == "qaoa") & (q.stage == "refined")]
+    n_inst = rq.groupby("enc").apply(lambda g: g[k].drop_duplicates().shape[0])
+    put("EtwoBinaryInstances", n_inst["binary"], "e2_qaoa.csv", "E2 instances run with binary (F=3-6)", "int")
+    assert n_inst["onehot_penalty"] == n_inst["onehot_xy"]
+    put("EtwoOnehotInstances", n_inst["onehot_xy"], "e2_qaoa.csv", "E2 instances run with each one-hot encoding (F=3-5)", "int")
     r = m[(m.method == "qaoa") & (m.stage == "refined")]
     for (enc, F, p), g in r.groupby(["enc", "F", "p"]):
         tag = f"{ENC[enc]}F{WORD[int(F)]}P{WORD[int(p)]}"
@@ -135,6 +151,11 @@ def p2():
     ratio = (sl / un)
     put("PtwoSlackRatioRange", rng(ratio.min(), ratio.max()), "p2_capacity_structure.csv",
         "slack/no-slack median qubit ratio, range over encodings and F", )
+    import re
+    delta = float(re.search(r"^DELTA = ([0-9.]+)", (ROOT / "experiments" / "p2_capacity_encoding_choice.py")
+                            .read_text(encoding="utf-8"), re.M).group(1))
+    put("PtwoSlackDelta", delta, "p2_capacity_encoding_choice.py",
+        "slack resolution assumed for the qubit count, as a fraction of the largest demand", "pct")
     cov = S[S.method == "cover"]
     ex = cov.groupby(["enc", "F"]).exceeded.apply(lambda s: s.fillna(False).astype(bool).mean())
     for F in (8, 10):
@@ -148,6 +169,10 @@ def p2():
 def e3():
     for cap in ("cover", "unbalanced"):
         d = pd.read_csv(R / f"e3_resources_{cap}.csv")
+        if cap == "cover":
+            n = d.groupby(["enc", "F"]).size()
+            assert n.nunique() == 1, "E3 must have the same number of instances per (encoding, F)"
+            put("EthreePerF", n.iloc[0], "e3_resources_cover.csv", "E3 instances per encoding and F", "int")
         g = d.groupby(["enc", "F"])[["qubits", "hh_twoq", "a2a_twoq", "max_degree", "terms"]].median()
         for (enc, F), v in g.iterrows():
             tag = f"{'Cov' if cap == 'cover' else 'Unb'}{ENC[enc]}F{WORD[int(F)]}"
@@ -173,9 +198,22 @@ def e3():
                 f"median heavy-hex 2q gates p=1, {cap}, {enc}, F={F}, K=8", "int")
             put(f"EthreeQubits{c}{ENC[enc]}F{WORD[int(F)]}Keight", v.qubits, f.name,
                 f"qubits, {cap}, {enc}, F={F}, K=8", "int")
-        ratio = g.loc["binary"].hh_twoq / g.loc[["onehot_penalty", "onehot_xy"]].hh_twoq.groupby(level=1).min()
+        # cells with an instance above the term cap (recorded, not built) are excluded from the ratio,
+        # because their median would omit the largest instance
+        exc = d["exceeded"].fillna(False).astype(bool) if "exceeded" in d else pd.Series(False, index=d.index)
+        if cap == "cover":
+            put("EthreeKeightExceeded", int(exc.sum()), f.name,
+                "K=8 exact-penalty instances above the 2e5-term cap (not built)", "int")
+            put("EthreeKeightMaxF", int(d.F.max()), f.name, "largest F in the K=8 exact-penalty sweep", "int")
+        bad_F = set(d.loc[exc, "F"])
+        onehot = g.loc[["onehot_penalty", "onehot_xy"]].hh_twoq.groupby(level=1).min()
+        ratio = (g.loc["binary"].hh_twoq / onehot).drop(index=list(bad_F), errors="ignore")
         put(f"EthreeBinOverOnehot{c}KeightMax", ratio.max(), f.name,
-            f"max over F of binary / best one-hot heavy-hex 2q gates, {cap}, K=8", "{:.1f}")
+            f"max over complete F of binary / best one-hot heavy-hex 2q gates, {cap}, K=8", "{:.1f}")
+        put(f"EthreeBinOverOnehot{c}KeightArgF", int(ratio.idxmax()), f.name,
+            f"F at which that maximum occurs, {cap}, K=8", "int")
+        put(f"EthreeOnehotBest{c}KeightArgmax", onehot[ratio.idxmax()], f.name,
+            f"best one-hot median heavy-hex 2q gates at that F, {cap}, K=8", "int")
 
 
 # ----------------------------------------------------------------------------- E4
@@ -196,6 +234,8 @@ def e4():
         tag = f"{ENC[enc]}F{WORD[int(F)]}P{WORD[int(p)]}"
         put(f"EfourAmp{tag}", g.noisy_amp.median(), "e4_noise.csv", f"median noisy amp, {enc} F={F} p={p}", "amp")
         put(f"EfourBeat{tag}", (g.noisy_amp > 1).mean(), "e4_noise.csv", f"share beating uniform under noise, {enc} F={F} p={p}", "pct")
+        put(f"EfourNsim{tag}", len(g), "e4_noise.csv", f"simulated circuits (denominator), {enc} F={F} p={p}", "int")
+        put(f"EfourNbeat{tag}", (g.noisy_amp > 1).sum(), "e4_noise.csv", f"simulated circuits beating uniform, {enc} F={F} p={p}", "int")
         put(f"EfourRet{tag}", g.retention.median(), "e4_noise.csv", f"median retention, {enc} F={F} p={p}", "{:.2f}")
         put(f"EfourTwoq{tag}", g.twoq.median(), "e4_noise.csv", f"median FakeFez 2q gates of simulated circuits, {enc} F={F} p={p}", "int")
         if enc != "binary":
@@ -226,6 +266,8 @@ def e7():
     kk = ["topo", "rho", "ftype", "F", "i", "enc", "p", "stage"]
     m = d.merge(e2[kk + ["p_opt", "found_opt"]], on=kk, suffixes=("", "_c"))
     inst = d.drop_duplicates(["setting", "topo", "rho", "ftype", "F", "i"])
+    put("EsevenInstances", d[["topo", "rho", "ftype", "F", "i"]].drop_duplicates().shape[0], "e7_unbalanced.csv",
+        "E7 evaluation instances (F=3,4)", "int")
     for (st, F), g in inst.groupby(["setting", "F"]):
         put(f"EsevenGsOpt{st[0]}{WORD[int(st[1])]}F{WORD[int(F)]}", g.gs_optimal.mean(), "e7_unbalanced.csv",
             f"unbalanced ground state optimal share, eval, {st}, F={F}", "pct")
@@ -251,6 +293,34 @@ def e7():
     pen = m[(m.stage == "refined") & (m.p == 3) & (m.enc == "onehot_penalty") & (m.setting == "U1")]
     put("EsevenPenUoneWin", (pen.p_opt > pen.p_opt_c).mean(), "e7_unbalanced.csv",
         "share where unbalanced U1 beats exact, one-hot penalty, p=3, F=3,4", "pct")
+
+
+# ----------------------------------------------------------------------------- E8 (sensitivity), if available
+def e8():
+    f = R / "e8_sensitivity.csv"
+    if not f.exists():
+        return
+    d = pd.read_csv(f)
+    V = {"V0_base": "Base", "V1_budget": "Budget", "V2_multistart": "Multi", "V3_penalty2x": "Pen"}
+    med = d.groupby(["F", "enc", "variant"]).amp.median()
+    holds = 0
+    for F in sorted(d.F.unique()):
+        for v, vt in V.items():
+            a = {e: med[(F, e, v)] for e in ENC}
+            for e, et in ENC.items():
+                put(f"EeightAmp{et}F{WORD[int(F)]}{vt}", a[e], "e8_sensitivity.csv",
+                    f"median amplification, {e}, F={F}, p=3, variant {v}", "amp")
+            holds += a["binary"] > a["onehot_xy"] > a["onehot_penalty"] and a["onehot_penalty"] < 1
+    n = d[["F"]].drop_duplicates().shape[0] * len(V)
+    put("EeightRankHolds", holds, "e8_sensitivity.csv", "(F, variant) cells where binary > XY > penalty and penalty < 1", "int")
+    put("EeightCells", n, "e8_sensitivity.csv", "(F, variant) cells in E8", "int")
+    base = d[d.variant == "V0_base"].set_index(["topo", "rho", "ftype", "F", "i", "enc"]).p_opt
+    for v, vt in list(V.items())[1:]:
+        r = d[d.variant == v].set_index(base.index.names).p_opt / base
+        for e, et in ENC.items():
+            x = r.xs(e, level="enc").replace([np.inf], np.nan).dropna()
+            put(f"EeightGain{et}{vt}", x.median(), "e8_sensitivity.csv",
+                f"median per-instance P(opt) ratio {v} / V0, {e}, F=3,4", "{:.2f}")
 
 
 # ----------------------------------------------------------------------------- E5 (hardware), if available
@@ -292,7 +362,7 @@ def e5():
 
 
 def main():
-    for f in (e1, e2, p2, e3, e4, e6, e7, e5):
+    for f in (e1, e2, p2, e3, e4, e6, e7, e8, e5):
         f()
     df = pd.DataFrame(rows)
     df.to_csv(R / "frozen_numbers.csv", index=False)

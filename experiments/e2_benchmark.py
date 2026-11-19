@@ -40,7 +40,9 @@ from restore.metrics import distribution_metrics, sample_metrics, state_table, t
 from restore.qaoa import QAOAProblem, optimize                             # noqa: E402
 from restore.sa import anneal                                              # noqa: E402
 
-SIZES = {"onehot_penalty": (3, 4, 5), "onehot_xy": (3, 4, 5), "binary": (3, 4, 5, 6)}
+# One-hot at F=6 (24 qubits) was added on 18 Nov 2026 so every encoding covers F=3-6; run with --resume to
+# compute only the jobs missing from results/e2_qaoa.csv (existing rows are deterministic and kept as is).
+SIZES = {"onehot_penalty": (3, 4, 5, 6), "onehot_xy": (3, 4, 5, 6), "binary": (3, 4, 5, 6)}
 DEPTHS = (1, 2, 3)
 SHOTS = 1024
 REFINE_ITERS = 50
@@ -108,8 +110,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pilot", action="store_true")
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--resume", action="store_true",
+                    help="run only (instance, encoding) jobs missing from results/e2_qaoa.csv and append them")
+    ap.add_argument("--reverse", action="store_true",
+                    help="process the job list from the other end (to split the work with a second machine)")
     args = ap.parse_args()
     P = json.loads((ROOT / "results" / "e2_params.json").read_text(encoding="utf-8"))
+    done, old_q, old_c = set(), None, None
+    if args.resume:
+        old_q = pd.read_csv(ROOT / "results" / "e2_qaoa.csv")
+        old_c = pd.read_csv(ROOT / "results" / "e2_classical.csv")
+        partial = ROOT / "results" / "e2_qaoa_resume_partial.csv"   # checkpoint of an interrupted resume
+        if partial.exists():
+            old_q = pd.concat([old_q, pd.read_csv(partial)], ignore_index=True)
+        done = {(t, float(r), f, int(F), int(K), int(i), e) for t, r, f, F, K, i, e in
+                old_q[["topo", "rho", "ftype", "F", "K", "i", "enc"]].drop_duplicates().itertuples(index=False)}
     jobs, ckeys = [], set()
     for name, Fs in SIZES.items():
         for F in Fs:
@@ -119,21 +134,38 @@ def main():
             if args.pilot:                       # pilot: first instance of each cell
                 keys = keys[::4]
             for key in keys:
+                if (key[0], float(key[1]), key[2], int(key[3]), int(key[4]), int(key[5]), name) in done:
+                    continue
                 jobs.append((key, name, P["params"], P["alpha"]))
                 ckeys.add(key)
+    if args.resume:   # classical rows are per instance; compute only instances not yet present
+        have = {(t, float(r), f, int(F), int(K), int(i)) for t, r, f, F, K, i in
+                old_c[["topo", "rho", "ftype", "F", "K", "i"]].itertuples(index=False)}
+        ckeys = {k for k in ckeys if (k[0], float(k[1]), k[2], int(k[3]), int(k[4]), int(k[5])) not in have}
     jobs.sort(key=lambda j: -(j[0][3] * (4 if j[1] != "binary" else 2)))   # big first
+    if args.reverse:
+        jobs.reverse()
     print(f"{len(jobs)} QAOA/SA jobs, {len(ckeys)} instances", flush=True)
     t0 = time.time()
     rows = []
     with ProcessPoolExecutor(args.workers) as ex:
         for k, res in enumerate(ex.map(run_job, jobs, chunksize=1)):
             rows.extend(res)
-            if (k + 1) % 20 == 0:
+            if args.resume:                      # checkpoint every finished job
+                pd.DataFrame(res).to_csv(partial, mode="a", header=not partial.exists(), index=False)
+                print(f"  {k + 1}/{len(jobs)} jobs ({time.time() - t0:.0f}s)", flush=True)
+            elif (k + 1) % 20 == 0:
                 print(f"  {k + 1}/{len(jobs)} jobs ({time.time() - t0:.0f}s)", flush=True)
         crow = list(ex.map(classical_row, sorted(ckeys)))
     tag = "_pilot" if args.pilot else ""
-    pd.DataFrame(rows).to_csv(ROOT / "results" / f"e2_qaoa{tag}.csv", index=False)
-    pd.DataFrame(crow).to_csv(ROOT / "results" / f"e2_classical{tag}.csv", index=False)
+    new_q, new_c = pd.DataFrame(rows), pd.DataFrame(crow)
+    if args.resume:
+        new_q = pd.concat([old_q, new_q], ignore_index=True)
+        new_c = pd.concat([old_c, new_c], ignore_index=True) if len(new_c) else old_c
+    new_q.to_csv(ROOT / "results" / f"e2_qaoa{tag}.csv", index=False)
+    new_c.to_csv(ROOT / "results" / f"e2_classical{tag}.csv", index=False)
+    if args.resume and partial.exists():
+        partial.unlink()                         # its rows are now in e2_qaoa.csv
     print(f"done in {time.time() - t0:.0f}s", flush=True)
 
 

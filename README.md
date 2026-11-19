@@ -52,7 +52,8 @@ git diff --stat            # no change means the stored results reproduce the pa
 `experiments/run_all.sh` runs everything in order. Approximate times are for a 6–8-core laptop.
 
 Script and result file names use experiment IDs:
-- **E1–E7:** the experiments in the table below. E5, the hardware runs, lives in `hardware/`.
+- **E1–E8:** the experiments in the table below. E5, the hardware runs, lives in `hardware/`. Table II of
+  the paper lists what each experiment covers.
 - **P2:** a design study on development instances only, which fixed the capacity encoding before any
   evaluation run.
 
@@ -60,9 +61,10 @@ Script and result file names use experiment IDs:
 |---|---|---|
 | `e1_hardness.py` (3,600 instances) | Sec. I, IV: how often flows couple; greedy CSPF gap | ~1 min |
 | `p2_capacity_encoding_choice.py` | Sec. III: penalty-term growth, slack-qubit cost, unbalanced ground states | ~1 min |
-| `e2_train.py`, `e2_benchmark.py` | Fig. 2, Sec. V-A: encodings vs. baselines (192 instances) | ~2.5 h |
+| `e2_train.py`, `e2_benchmark.py` | Fig. 2, Sec. V-A: encodings vs. baselines (192 instances, F = 3–6) | ~2.5 h, plus ~1.5 days for one-hot at F = 6 (24 qubits); resumable |
+| `e8_sensitivity.py` | Sec. V-A: robustness to optimization budget, restarts and penalty weights | ~20 min |
 | `e7_unbalanced.py` | Table I, Sec. V-B: exact vs. unbalanced penalty | ~5 min |
-| `e3_resources.py` (K = 4 and K = 8) | Fig. 3a, Sec. V-C: qubits and compiled two-qubit gates | ~3 min |
+| `e3_resources.py` (K = 4 and K = 8, F ≤ 6) | Fig. 3a, Sec. V-C: qubits and compiled two-qubit gates | ~3 h (K = 8, F = 5–6 dominates) |
 | `e6_candidate_restriction.py` | Fig. 3b: candidate-restriction loss vs. K | <1 min |
 | `e4_noise.py` | Fig. 4, Sec. V-D: Heron noise model (136 circuits) | many hours; resumable (`results/e4_noise_jobs.csv`) |
 
@@ -75,7 +77,17 @@ All randomness uses fixed seeds:
 
 The noiseless P(opt) values are then computed exactly from the state vector.
 
-## Hardware runs (Table II)
+**Long runs and provenance:**
+- **Resuming and splitting:** `e2_benchmark.py --resume` runs only the jobs missing from
+  `results/e2_qaoa.csv` and checkpoints each finished job; `--reverse` processes the list from the other end,
+  so two machines can share the work.
+- **How the one-hot F = 6 jobs were run:** on two Windows machines with the pinned environment (66 and 30
+  jobs). Each machine's raw output is kept in `results/e2_f6onehot_laptop_raw.csv` and
+  `results/e2_f6onehot_lab_raw.csv`. The 10 jobs computed on both machines agree bit for bit.
+- **K = 8 term cap:** the exact-penalty Hamiltonian is expanded with a cap of 2·10⁵ terms. One binary
+  instance at F = 6 exceeds it and is recorded as `exceeded` in `results/e3_resources_cover_k8.csv`.
+
+## Hardware runs (Table III)
 
 `hardware/e5_circuits/` holds everything the hardware results need, so they can be re-scored without an
 account:

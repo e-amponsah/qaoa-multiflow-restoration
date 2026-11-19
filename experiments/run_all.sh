@@ -12,11 +12,12 @@ run experiments/e2_benchmark.py --workers 6                                     
 run experiments/e3_resources.py --capacity cover --workers 6                    > results/e3_cover_log.txt 2>&1
 run experiments/e3_resources.py --capacity unbalanced --workers 6               > results/e3_unbalanced_log.txt 2>&1
 run experiments/e3_resources.py --capacity unbalanced --k 8 --max-f 6 --workers 8 > results/e3_unbalanced_k8_log.txt 2>&1
-run experiments/e3_resources.py --capacity cover --k 8 --max-f 4 --workers 8   > results/e3_cover_k8_log.txt 2>&1
+run experiments/e3_resources.py --capacity cover --k 8 --max-f 6 --workers 8   > results/e3_cover_k8_log.txt 2>&1
 rm -f results/e4_noise_jobs.csv
 run experiments/e4_noise.py --workers 4                                         > results/e4_log.txt 2>&1
 run experiments/e6_candidate_restriction.py --workers 8                        > results/e6_log.txt 2>&1
 run experiments/e7_unbalanced.py --workers 6                                    > results/e7_log.txt 2>&1
+run experiments/e8_sensitivity.py --workers 6                                   > results/e8_log.txt 2>&1
 run experiments/make_numbers.py                                                 > results/make_numbers_log.txt 2>&1
 run experiments/make_figures.py                                                 > results/make_figures_log.txt 2>&1
 echo "=== all done ($(date +%H:%M:%S))"

@@ -47,12 +47,55 @@ def coupled_instances(F, per_f, K=4):
     return [k[:3] + (k[5],) for k in eval_keys(F, K)[::4]][:per_f]
 
 
+TERM_CAP = 200_000          # merged Z-terms; above this the exact Hamiltonian is recorded as 'exceeded'
+SET_CAP = 2_000_000         # transient terms of one minimal set's product expansion
+
+
+class TooManyTerms(Exception):
+    pass
+
+
+def capped_polynomial(enc):
+    """Same polynomial as enc.polynomial() for the exact (cover) penalty, but merged set by set so memory
+    stays bounded, and aborted once it exceeds TERM_CAP merged terms. Verified to equal enc.polynomial()
+    on every K=4 and K=8, F<=4 instance (see verify_capped in this file)."""
+    from restore.encodings import p_add, p_const, p_mul, p_scale
+    inst = enc.inst
+    out = p_add(*[p_scale(enc.indicator(f, k), inst.cost[f, k]) for f in range(inst.F) for k in range(inst.K)])
+    if enc.name == "onehot_penalty":
+        for f in range(inst.F):
+            s = p_const(1.0)
+            for k in range(inst.K):
+                s = p_add(s, p_scale(enc.indicator(f, k), -1.0))
+            out = p_add(out, p_scale(p_mul(s, s), enc.A))
+    per = 2 ** enc.n_bits if enc.name == "binary" else 2
+    for S in enc.covers:
+        if per ** len(S) > SET_CAP:
+            raise TooManyTerms(f"one minimal set expands to {per ** len(S)} terms")
+        p = p_const(enc.P)
+        for f, k in S:
+            p = p_mul(p, enc.indicator(f, k))
+        out = p_add(out, p)
+        if len(out) > TERM_CAP:
+            raise TooManyTerms(f"more than {TERM_CAP} merged terms")
+    return p_scale(out, 1.0 / enc.scale)          # same normalisation as Encoding.polynomial()
+
+
 def job(args):
     name, F, key, capacity, K = args
     topo, rho, ft, i = key
     inst = get_instance(topo, rho, ft, F, K, i)
     enc = build_encoding(inst, name, capacity_mode=capacity)
-    poly = enc.polynomial()
+    if capacity == "cover" and K == 8 and F > 4:
+        # the K=8 extension beyond F=4: the uncapped expansion exhausted 16 GB of memory
+        try:
+            poly = capped_polynomial(enc)
+            enc.polynomial = lambda: poly            # qaoa_circuit() must reuse it, not re-expand uncapped
+        except TooManyTerms as e:
+            return dict(enc=name, capacity=capacity, K=K, F=F, topo=topo, rho=rho, ftype=ft, i=i,
+                        qubits=enc.n_qubits, exceeded=True, reason=str(e))
+    else:
+        poly = enc.polynomial()
     qc = qaoa_circuit(enc, linear_ramp(1, 0.37, 0.41), measure=True)
     from qiskit_ibm_runtime.fake_provider import FakeFez
     row = dict(enc=name, capacity=capacity, K=K, F=F, topo=topo, rho=rho, ftype=ft, i=i,

@@ -103,6 +103,15 @@ def e2():
     m = q.merge(c[k + ["uniform_p_opt", "uniform_tts99"]], on=k)
     m["amp"] = m.p_opt / m.uniform_p_opt
     put("EtwoInstances", c.shape[0], "e2_classical.csv", "E2 evaluation instances (48 per F)", "int")
+    # encoding effect vs depth effect (conclusion, lesson 1)
+    mr = m[(m.method == "qaoa") & (m.stage == "refined")]
+    med = mr.groupby(["enc", "F", "p"]).amp.median().unstack("p")
+    put("EtwoDepthEffectMax", (med[3] / med[1]).max(), "e2_qaoa.csv",
+        "largest median-amplification ratio p=3 / p=1 over encodings and F", "{:.1f}")
+    enc = med[3].unstack("enc")
+    er = enc["binary"] / enc["onehot_penalty"]
+    put("EtwoEncEffectRange", rng(er.min(), er.max(), "{:,.0f}").replace(",", "{,}"), "e2_qaoa.csv",
+        "median amplification binary / one-hot+penalty at p=3, range over F")
     rq = q[(q.method == "qaoa") & (q.stage == "refined")]
     n_inst = rq.groupby("enc").apply(lambda g: g[k].drop_duplicates().shape[0])
     put("EtwoBinaryInstances", n_inst["binary"], "e2_qaoa.csv", "E2 instances run with binary (F=3-6)", "int")
@@ -314,6 +323,9 @@ def e8():
     n = d[["F"]].drop_duplicates().shape[0] * len(V)
     put("EeightRankHolds", holds, "e8_sensitivity.csv", "(F, variant) cells where binary > XY > penalty and penalty < 1", "int")
     put("EeightCells", n, "e8_sensitivity.csv", "(F, variant) cells in E8", "int")
+    er = min(med[(F, "binary", v)] / med[(F, "onehot_penalty", v)] for F in d.F.unique() for v in V)
+    put("EeightEncEffectMin", er, "e8_sensitivity.csv",
+        "smallest median-amplification ratio binary / one-hot+penalty over E8 variants and F", "{:.0f}")
     base = d[d.variant == "V0_base"].set_index(["topo", "rho", "ftype", "F", "i", "enc"]).p_opt
     for v, vt in list(V.items())[1:]:
         r = d[d.variant == v].set_index(base.index.names).p_opt / base

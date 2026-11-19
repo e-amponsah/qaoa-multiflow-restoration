@@ -15,6 +15,8 @@ EoneCoupledOther,9\%,0.085,e1_raw.csv,"share coupled, geant+janos-us"
 EoneMilpMsMax,110,109.5831000129692,e1_raw.csv,"max candidate-MILP time (ms), E1"
 EoneMilpMsMed,3,3.00090000382615,e1_raw.csv,"median candidate-MILP time (ms), E1"
 EtwoInstances,192,192.0,e2_classical.csv,E2 evaluation instances (48 per F)
+EtwoDepthEffectMax,9.9,9.85959620182112,e2_qaoa.csv,largest median-amplification ratio p=3 / p=1 over encodings and F
+EtwoEncEffectRange,"80--8{,}770",,e2_qaoa.csv,"median amplification binary / one-hot+penalty at p=3, range over F"
 EtwoBinaryInstances,192,192.0,e2_qaoa.csv,E2 instances run with binary (F=3-6)
 EtwoOnehotInstances,192,192.0,e2_qaoa.csv,E2 instances run with each one-hot encoding (F=3-5)
 EtwoAmpBinaryFthreePone,3.8,3.825059344616173,e2_qaoa.csv,"median P(opt)/uniform, refined, binary F=3 p=1"
@@ -417,6 +419,7 @@ EeightAmpXyFfourPen,5.5,5.510973983324099,e8_sensitivity.csv,"median amplificati
 EeightAmpPenFfourPen,0.015,0.0154942269673844,e8_sensitivity.csv,"median amplification, onehot_penalty, F=4, p=3, variant V3_penalty2x"
 EeightRankHolds,8,8.0,e8_sensitivity.csv,"(F, variant) cells where binary > XY > penalty and penalty < 1"
 EeightCells,8,8.0,e8_sensitivity.csv,"(F, variant) cells in E8"
+EeightEncEffectMin,22,21.935520524776116,e8_sensitivity.csv,smallest median-amplification ratio binary / one-hot+penalty over E8 variants and F
 EeightGainBinaryBudget,1.04,1.0408006713925495,e8_sensitivity.csv,"median per-instance P(opt) ratio V1_budget / V0, binary, F=3,4"
 EeightGainXyBudget,1.06,1.0590899643565956,e8_sensitivity.csv,"median per-instance P(opt) ratio V1_budget / V0, onehot_xy, F=3,4"
 EeightGainPenBudget,1.14,1.1394517705444343,e8_sensitivity.csv,"median per-instance P(opt) ratio V1_budget / V0, onehot_penalty, F=3,4"

@@ -1,0 +1,29 @@
+96 instances x 4 variants
+  12/96 (4s)
+  24/96 (7s)
+  36/96 (9s)
+  48/96 (12s)
+  60/96 (37s)
+  72/96 (60s)
+  84/96 (82s)
+  96/96 (106s)
+base vs E2: 288 paired rows, max |dP(opt)| = 9.84e-17
+              lost   coupled still_opt
+F variant                             
+3 base       0.000       1.0       NaN
+  drop1p5    0.000       1.0  0.958333
+  drop3      0.000       1.0  0.958333
+  order_rnd  0.125   0.97619       NaN
+4 base       0.000       1.0       NaN
+  drop1p5    0.000       1.0  0.979167
+  drop3      0.000       1.0  0.958333
+  order_rnd  0.042  0.978261       NaN
+variant             base  drop1p5   drop3  order_rnd
+F enc                                               
+3 binary          12.743   12.819  12.811     12.869
+  onehot_penalty   0.160    0.183   0.154      0.160
+  onehot_xy        3.226    3.513   3.430      2.734
+4 binary          21.077   18.851  24.013     23.088
+  onehot_penalty   0.041    0.066   0.048      0.039
+  onehot_xy        3.791    3.868   4.338      3.668
+done in 107s

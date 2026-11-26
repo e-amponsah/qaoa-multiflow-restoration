@@ -1,0 +1,13 @@
+python Python 3.12.16 | start 2026-11-25T18:27:35Z | args train
+12 development instances at F=2, K=8
+onehot_penalty  p=1: ramp(2.0,1.2)  CVaR 2.3216 -> 1.7437 [38 evals, 30s]
+onehot_penalty  p=2: extend         CVaR 1.7437 -> 0.6778 [300 evals, 336s]
+onehot_penalty  p=3: extend         CVaR 0.6778 -> 0.4993 [300 evals, 675s]
+onehot_xy       p=1: ramp(8.0,1.2)  CVaR 0.4600 -> 0.4552 [52 evals, 40s]
+onehot_xy       p=2: interp         CVaR 0.4947 -> 0.4421 [300 evals, 268s]
+onehot_xy       p=3: interp         CVaR 0.5340 -> 0.4386 [300 evals, 479s]
+binary          p=1: ramp(8.0,0.8)  CVaR 0.4515 -> 0.4493 [69 evals, 1s]
+binary          p=2: interp         CVaR 0.5012 -> 0.4215 [300 evals, 3s]
+binary          p=3: extend         CVaR 0.4215 -> 0.4214 [176 evals, 4s]
+wrote results/e10_params.json
+end 2026-11-25T18:59:22Z

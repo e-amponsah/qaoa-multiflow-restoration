@@ -13,3 +13,6 @@ data/sndlib_topohub/*.json
 *.env
 qiskit-ibm.json
 *credentials*
+
+# E10 per-job outputs (only the merged results/e10_*.csv are kept)
+results/e10/

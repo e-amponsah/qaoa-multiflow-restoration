@@ -18,6 +18,10 @@ run experiments/e4_noise.py --workers 4                                         
 run experiments/e6_candidate_restriction.py --workers 8                        > results/e6_log.txt 2>&1
 run experiments/e7_unbalanced.py --workers 6                                    > results/e7_log.txt 2>&1
 run experiments/e8_sensitivity.py --workers 6                                   > results/e8_log.txt 2>&1
+run experiments/build_times.py                                                  > results/build_times_log.txt 2>&1
+run experiments/e9_objective_sensitivity.py --workers 6                         > results/e9_log.txt 2>&1
+# E10 (K = 8, F = 3): selftest, training, 144 jobs in parallel (~64 CPU-hours), merge; resumable
+run experiments/e10_k8.py all --workers 4                                      > results/e10_log.txt 2>&1
 run experiments/make_numbers.py                                                 > results/make_numbers_log.txt 2>&1
 run experiments/make_figures.py                                                 > results/make_figures_log.txt 2>&1
 echo "=== all done ($(date +%H:%M:%S))"

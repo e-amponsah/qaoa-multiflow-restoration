@@ -194,6 +194,10 @@ def e3():
             f"e3_resources_{cap}.csv", f"heavy-hex / all-to-all 2q-gate ratio (median per enc,F), range, {cap}")
         b = d[(d.enc == "binary") & (d.F == 3)].hh_twoq
         if cap == "cover":
+            m4 = d.groupby(["F", "enc"]).hh_twoq.median().unstack("enc")
+            r4 = m4["binary"] / m4[["onehot_penalty", "onehot_xy"]].min(axis=1)
+            put("EthreeBinOverOnehotCovKfourRange", rng(r4.min(), r4.max(), "{:.1f}", unit="$\\times$"),
+                "e3_resources_cover.csv", "binary / best one-hot median heavy-hex 2q gates at K=4, range over F")
             put("EthreeBinaryFthreeRange", rng(b.min(), b.max(), "{:.0f}"), "e3_resources_cover.csv",
                 "range of heavy-hex 2q gates over binary F=3 instances (cover)")
     # qubit-versus-gate trade-off at K = 8 (same evaluation cells, instances built with K = 8)
@@ -234,6 +238,10 @@ def e4():
     put("EfourExcluded", (~d.simulated).sum(), "e4_noise.csv", "E4 circuits above the 10k 2q-gate cap", "int")
     ex = d[~d.simulated]
     put("EfourExclEspMax", ex.esp.max(), "e4_noise.csv", "largest ESP among excluded circuits", "sci")
+    sb = s[s.enc == "binary"]
+    put("EfourBinarySimN", len(sb), "e4_noise.csv", "simulated binary circuits under noise", "int")
+    put("EfourBinaryBelowN", int((sb.noisy_amp < 1).sum()), "e4_noise.csv",
+        "simulated binary circuits whose noisy amplification is below uniform guessing", "int")
     put("EfourSpearmanTwoq", spearmanr(s.twoq, s.retention)[0], "e4_noise.csv", "Spearman(2q gates, retention)", "{:.2f}")
     put("EfourSpearmanEsp", spearmanr(s.esp, s.retention)[0], "e4_noise.csv", "Spearman(ESP, retention)", "{:.2f}")
     hi, lo = s[s.esp > 10 ** -0.2], s[(s.esp > 1e-8) & (s.esp <= 1e-3)]
@@ -299,9 +307,28 @@ def e7():
         for st, gg in g.groupby("setting"):
             put(f"EsevenU{WORD[int(st[1])]}BinaryFfourPopt{WORD[p]}", gg.p_opt.mean(), "e7_unbalanced.csv",
                 f"mean P(opt), unbalanced {st}, binary F=4 p={p}", "{:.3f}")
+        # medians (the paper's summary statistic elsewhere); one exact row per instance
+        ex = g.drop_duplicates(["topo", "rho", "ftype", "F", "i"]).p_opt_c
+        put(f"EsevenExactBinaryFfourMedPopt{WORD[p]}", ex.median(), "e7_unbalanced.csv",
+            f"median P(opt), exact penalty, binary F=4 p={p}", "{:.3f}")
+        for st, gg in g.groupby("setting"):
+            put(f"EsevenU{WORD[int(st[1])]}BinaryFfourMedPopt{WORD[p]}", gg.p_opt.median(), "e7_unbalanced.csv",
+                f"median P(opt), unbalanced {st}, binary F=4 p={p}", "{:.4f}")
     pen = m[(m.stage == "refined") & (m.p == 3) & (m.enc == "onehot_penalty") & (m.setting == "U1")]
     put("EsevenPenUoneWin", (pen.p_opt > pen.p_opt_c).mean(), "e7_unbalanced.csv",
         "share where unbalanced U1 beats exact, one-hot penalty, p=3, F=3,4", "pct")
+
+
+# ----------------------------------------------------------------------------- pre-processing cost, if available
+def build():
+    f = R / "build_times.csv"
+    if not f.exists():
+        return
+    d = pd.read_csv(f)
+    put("EbuildMaxS", (d.cover_s + d.poly_s).max(), f.name,
+        "max time to enumerate minimal sets + expand the Hamiltonian, one core, K=4, F<=6 (s)", "{:.2f}")
+    put("EbuildCoversMax", d.n_covers.max(), f.name, "max minimal overloading sets per instance, K=4, F<=6", "int")
+    put("EbuildTermsMax", d.terms.max(), f.name, "max Hamiltonian terms per instance, K=4, F<=6", "int")
 
 
 # ----------------------------------------------------------------------------- E8 (sensitivity), if available
@@ -373,8 +400,59 @@ def e5():
             "ratio HW/sim P(opt) on ibm_kingston, range over circuits")
 
 
+# ----------------------------------------------------------------------------- E9 (objective sensitivity), if available
+def e9():
+    fc, fq = R / "e9_classical.csv", R / "e9_qaoa.csv"
+    if not (fc.exists() and fq.exists()):
+        return
+    c, q = pd.read_csv(fc), pd.read_csv(fq)
+    med = q.groupby(["F", "variant", "enc"]).amp.median().unstack("enc")
+    holds = ((med.binary > med.onehot_xy) & (med.onehot_xy > med.onehot_penalty) & (med.onehot_penalty < 1))
+    put("EnineRankHolds", int(holds.sum()), fq.name, "(variant, F) cells where binary > XY > penalty and penalty < 1", "int")
+    put("EnineCells", len(holds), fq.name, "(variant, F) cells in E9", "int")
+    put("EnineInstances", c[c.variant == "base"].shape[0], fc.name, "E9 instances (F=3,4)", "int")
+    d = c[c.variant.str.startswith("drop")]
+    put("EnineDropStillOpt", d.base_opt_still_optimal.mean(), fc.name,
+        "share of (instance, drop factor 1.5 or 3) where the base optimum stays optimal", "pct")
+    o = c[c.variant == "order_rnd"]
+    put("EnineOrderLost", int(o.lost_candidates.sum()), fc.name,
+        "instances where random pre-routing leaves a decision flow without K-1 candidates", "int")
+    k = ["topo", "rho", "ftype", "F", "i"]
+    j = o[~o.lost_candidates].set_index(k).join(c[c.variant == "base"].set_index(k), rsuffix="_b", how="inner")
+    put("EnineOrderCoupled", j.coupled.astype(bool).mean(), fc.name,
+        "share of remaining random-order instances that stay coupled", "pct")
+    put("EnineOrderChanged", ((j.opt_restored - j.opt_restored_b).abs() > 1e-9).mean(), fc.name,
+        "share of remaining random-order instances whose optimal restored demand changes", "pct")
+    a = med.loc[(slice(None), ["drop1p5", "drop3", "order_rnd"]), :]
+    for e, et in ENC.items():
+        put(f"EnineAmp{et}Range", rng(a[e].min(), a[e].max(), "{:.2f}" if e == "onehot_penalty" else "{:.1f}"),
+            fq.name, f"median amplification range over E9 variants and F, {e}")
+
+
+# ----------------------------------------------------------------------------- E10 (K=8 ranking check), if available
+def e10():
+    fc, fq = R / "e10_classical.csv", R / "e10_qaoa.csv"
+    if not (fc.exists() and fq.exists()):
+        return
+    q, c = pd.read_csv(fq), pd.read_csv(fc)
+    k = ["topo", "rho", "ftype", "F", "i"]
+    m = q.merge(c[k + ["uniform_p_opt"]], on=k)
+    m["amp"] = m.p_opt / m.uniform_p_opt
+    r = m[(m.method == "qaoa") & (m.stage == "refined") & (m.p == 3)]
+    assert r.groupby("enc").size().eq(c.shape[0]).all()
+    put("EtenInstances", c.shape[0], fc.name, "E10 instances (K=8, F=3)", "int")
+    med = r.groupby("enc").amp.median()
+    for e, et in ENC.items():
+        put(f"EtenAmp{et}", med[e], fq.name, f"E10 median amplification, refined p=3, {e}", "amp")
+    holds = med.binary > med.onehot_xy > med.onehot_penalty and med.onehot_penalty < 1
+    put("EtenRankHolds", "holds" if holds else "does not hold", fq.name, "E10 pre-stated ranking at p=3", "{}")
+    w = r.pivot_table(index=k, columns="enc", values="amp")
+    put("EtenBinBeatsXy", int((w.binary > w.onehot_xy).sum()), fq.name, "E10 instances where binary > XY (p=3)", "int")
+    put("EtenXyBeatsPen", int((w.onehot_xy > w.onehot_penalty).sum()), fq.name, "E10 instances where XY > penalty (p=3)", "int")
+
+
 def main():
-    for f in (e1, e2, p2, e3, e4, e6, e7, e8, e5):
+    for f in (e1, e2, p2, e3, e4, e6, e7, e8, e9, e10, build, e5):
         f()
     df = pd.DataFrame(rows)
     df.to_csv(R / "frozen_numbers.csv", index=False)

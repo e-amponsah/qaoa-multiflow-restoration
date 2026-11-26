@@ -66,7 +66,7 @@ def fig_quality():
     m = q.merge(c[k + ["uniform_p_opt"]], on=k)
     m["amp"] = m.p_opt / m.uniform_p_opt
     r = m[(m.method == "qaoa") & (m.stage == "refined")]
-    fig, ax = plt.subplots(figsize=(COL_W, 2.25))
+    fig, ax = plt.subplots(figsize=(COL_W, 2.0))
     ax.axhline(1, color=MUTED, lw=0.8, ls=(0, (4, 3)))
     ax.text(6.08, 1, "uniform\nguessing", color=MUTED, fontsize=6.5, va="center", ha="left")
     for enc, st in STYLE.items():
@@ -99,7 +99,7 @@ def fig_quality():
 
 # ----------------------------------------------------------------------------- Fig. 3
 def fig_resources():
-    fig, (a, b) = plt.subplots(1, 2, figsize=(COL_W, 2.0), gridspec_kw=dict(width_ratios=[1.35, 1]))
+    fig, (a, b) = plt.subplots(1, 2, figsize=(COL_W, 1.8), gridspec_kw=dict(width_ratios=[1.35, 1]))
     for fname, ls, k in (("e3_resources_cover.csv", "-", 4), ("e3_resources_cover_k8.csv", (0, (3, 2)), 8)):
         d = pd.read_csv(R / fname)
         for enc, st in STYLE.items():
@@ -132,7 +132,7 @@ def fig_resources():
 def fig_noise():
     d = pd.read_csv(R / "e4_noise.csv")
     s = d[d.simulated]
-    fig, (a, b) = plt.subplots(1, 2, figsize=(COL_W, 1.95), sharex=True)
+    fig, (a, b) = plt.subplots(1, 2, figsize=(COL_W, 1.75), sharex=True)
     g = s[s.enc == "binary"]
     st = STYLE["binary"]
     a.plot(g.esp, g.retention, ls="none", color=st["color"], marker=st["marker"], alpha=0.85, **ring(),

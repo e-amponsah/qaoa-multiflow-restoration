@@ -160,6 +160,7 @@ EthreeQubitsCovXyFfive,20,20.0,e3_resources_cover.csv,"qubits, cover, onehot_xy,
 EthreeTwoqCovXyFsix,"2{,}561",2561.0,e3_resources_cover.csv,"median heavy-hex 2q gates p=1, cover, onehot_xy, F=6"
 EthreeQubitsCovXyFsix,24,24.0,e3_resources_cover.csv,"qubits, cover, onehot_xy, F=6"
 EthreeHhOverheadCov,1.4$\times$--2.9$\times$,,e3_resources_cover.csv,"heavy-hex / all-to-all 2q-gate ratio (median per enc,F), range, cover"
+EthreeBinOverOnehotCovKfourRange,0.5$\times$--1.2$\times$,,e3_resources_cover.csv,"binary / best one-hot median heavy-hex 2q gates at K=4, range over F"
 EthreeBinaryFthreeRange,8--422,,e3_resources_cover.csv,range of heavy-hex 2q gates over binary F=3 instances (cover)
 EthreeTwoqUnbBinaryFtwo,51,51.0,e3_resources_unbalanced.csv,"median heavy-hex 2q gates p=1, unbalanced, binary, F=2"
 EthreeQubitsUnbBinaryFtwo,4,4.0,e3_resources_unbalanced.csv,"qubits, unbalanced, binary, F=2"
@@ -282,6 +283,8 @@ EfourCircuits,144,144.0,e4_noise.csv,E4 circuits
 EfourSimulated,136,136.0,e4_noise.csv,E4 circuits noise-simulated
 EfourExcluded,8,8.0,e4_noise.csv,E4 circuits above the 10k 2q-gate cap
 EfourExclEspMax,$1.3\times10^{-22}$,1.3254128992814252e-22,e4_noise.csv,largest ESP among excluded circuits
+EfourBinarySimN,88,88.0,e4_noise.csv,simulated binary circuits under noise
+EfourBinaryBelowN,11,11.0,e4_noise.csv,simulated binary circuits whose noisy amplification is below uniform guessing
 EfourSpearmanTwoq,-0.62,-0.6210405783022473,e4_noise.csv,"Spearman(2q gates, retention)"
 EfourSpearmanEsp,0.63,0.6292018779225623,e4_noise.csv,"Spearman(ESP, retention)"
 EfourRetHighEsp,0.86,0.8583601497668583,e4_noise.csv,"median retention, ESP>0.63"
@@ -389,9 +392,15 @@ EsevenFoundMin,63\%,0.625,e7_unbalanced.csv,"lowest found-optimum share (1024 sh
 EsevenExactBinaryFfourPoptone,0.026,0.025525854193237673,e7_unbalanced.csv,"mean P(opt), exact penalty, binary F=4 p=1"
 EsevenUoneBinaryFfourPoptone,0.020,0.020403806340696936,e7_unbalanced.csv,"mean P(opt), unbalanced U1, binary F=4 p=1"
 EsevenUtwoBinaryFfourPoptone,0.009,0.009054291762433556,e7_unbalanced.csv,"mean P(opt), unbalanced U2, binary F=4 p=1"
+EsevenExactBinaryFfourMedPoptone,0.020,0.020430610351763752,e7_unbalanced.csv,"median P(opt), exact penalty, binary F=4 p=1"
+EsevenUoneBinaryFfourMedPoptone,0.0199,0.019875906684174202,e7_unbalanced.csv,"median P(opt), unbalanced U1, binary F=4 p=1"
+EsevenUtwoBinaryFfourMedPoptone,0.0046,0.0045888256724675,e7_unbalanced.csv,"median P(opt), unbalanced U2, binary F=4 p=1"
 EsevenExactBinaryFfourPoptthree,0.101,0.10057020742858987,e7_unbalanced.csv,"mean P(opt), exact penalty, binary F=4 p=3"
 EsevenUoneBinaryFfourPoptthree,0.045,0.04531549234219545,e7_unbalanced.csv,"mean P(opt), unbalanced U1, binary F=4 p=3"
 EsevenUtwoBinaryFfourPoptthree,0.011,0.011213645695518299,e7_unbalanced.csv,"mean P(opt), unbalanced U2, binary F=4 p=3"
+EsevenExactBinaryFfourMedPoptthree,0.082,0.0823307422117411,e7_unbalanced.csv,"median P(opt), exact penalty, binary F=4 p=3"
+EsevenUoneBinaryFfourMedPoptthree,0.0265,0.02645356952604195,e7_unbalanced.csv,"median P(opt), unbalanced U1, binary F=4 p=3"
+EsevenUtwoBinaryFfourMedPoptthree,0.0054,0.0054048184063951,e7_unbalanced.csv,"median P(opt), unbalanced U2, binary F=4 p=3"
 EsevenPenUoneWin,78\%,0.78125,e7_unbalanced.csv,"share where unbalanced U1 beats exact, one-hot penalty, p=3, F=3,4"
 EeightAmpBinaryFthreeBase,12.7,12.743086161408861,e8_sensitivity.csv,"median amplification, binary, F=3, p=3, variant V0_base"
 EeightAmpXyFthreeBase,3.2,3.2263702782192043,e8_sensitivity.csv,"median amplification, onehot_xy, F=3, p=3, variant V0_base"
@@ -429,6 +438,26 @@ EeightGainPenMulti,3.42,3.424519596873308,e8_sensitivity.csv,"median per-instanc
 EeightGainBinaryPen,1.06,1.062984998838182,e8_sensitivity.csv,"median per-instance P(opt) ratio V3_penalty2x / V0, binary, F=3,4"
 EeightGainXyPen,1.36,1.3608092491480142,e8_sensitivity.csv,"median per-instance P(opt) ratio V3_penalty2x / V0, onehot_xy, F=3,4"
 EeightGainPenPen,0.45,0.45337315480231394,e8_sensitivity.csv,"median per-instance P(opt) ratio V3_penalty2x / V0, onehot_penalty, F=3,4"
+EnineRankHolds,8,8.0,e9_qaoa.csv,"(variant, F) cells where binary > XY > penalty and penalty < 1"
+EnineCells,8,8.0,e9_qaoa.csv,"(variant, F) cells in E9"
+EnineInstances,96,96.0,e9_classical.csv,"E9 instances (F=3,4)"
+EnineDropStillOpt,96\%,0.9635416666666666,e9_classical.csv,"share of (instance, drop factor 1.5 or 3) where the base optimum stays optimal"
+EnineOrderLost,8,8.0,e9_classical.csv,instances where random pre-routing leaves a decision flow without K-1 candidates
+EnineOrderCoupled,98\%,0.9772727272727273,e9_classical.csv,share of remaining random-order instances that stay coupled
+EnineOrderChanged,9\%,0.09090909090909091,e9_classical.csv,share of remaining random-order instances whose optimal restored demand changes
+EnineAmpBinaryRange,12.8--24.0,,e9_qaoa.csv,"median amplification range over E9 variants and F, binary"
+EnineAmpXyRange,2.7--4.3,,e9_qaoa.csv,"median amplification range over E9 variants and F, onehot_xy"
+EnineAmpPenRange,0.04--0.18,,e9_qaoa.csv,"median amplification range over E9 variants and F, onehot_penalty"
+EtenInstances,48,48.0,e10_classical.csv,"E10 instances (K=8, F=3)"
+EtenAmpBinary,12.7,12.656370127078604,e10_qaoa.csv,"E10 median amplification, refined p=3, binary"
+EtenAmpXy,3.2,3.193264285915187,e10_qaoa.csv,"E10 median amplification, refined p=3, onehot_xy"
+EtenAmpPen,0.26,0.2614028776867584,e10_qaoa.csv,"E10 median amplification, refined p=3, onehot_penalty"
+EtenRankHolds,holds,,e10_qaoa.csv,E10 pre-stated ranking at p=3
+EtenBinBeatsXy,41,41.0,e10_qaoa.csv,E10 instances where binary > XY (p=3)
+EtenXyBeatsPen,46,46.0,e10_qaoa.csv,E10 instances where XY > penalty (p=3)
+EbuildMaxS,0.35,0.3506537999492138,build_times.csv,"max time to enumerate minimal sets + expand the Hamiltonian, one core, K=4, F<=6 (s)"
+EbuildCoversMax,893,893.0,build_times.csv,"max minimal overloading sets per instance, K=4, F<=6"
+EbuildTermsMax,"3{,}428",3428.0,build_times.csv,"max Hamiltonian terms per instance, K=4, F<=6"
 EfiveIdealAmpSmallPone,5.3,5.260960895377686,e5_hardware.csv,"amp, ideal, polska_0.7_srlg_1_p1"
 EfiveIdealPoptSmallPone,0.021,0.020550628497569,e5_hardware.csv,"P(opt), ideal, polska_0.7_srlg_1_p1"
 EfiveIdealAmpSmallPtwo,44.9,44.92135873890752,e5_hardware.csv,"amp, ideal, polska_0.7_srlg_1_p2"

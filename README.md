@@ -4,9 +4,9 @@
 
 Code, results and hardware data for the paper
 
-> E. Amponsah, H. A. Goni, G. M. A. Boakye, A. N. Boakye, P. W. Ashiagbor, M. Vroom, D. M. Fosu,
-> J. O. Agyemang and J. J. Kponyo, "Encoding Matters: Exact Capacity Penalties and Qubit Encodings for
-> QAOA-Based Multi-Flow Failure Restoration," manuscript under review, 2026.
+> E. Amponsah, H. A. Goni, G. M. A. Boakye, A. N. Boakye, P. W. Ashiagbor, F. E. B. Owusu, J. Arthur,
+> M. A. Vroom, D. M. Fosu, J. O. Agyemang and J. J. Kponyo, "Encoding Matters: Exact Capacity Penalties and Qubit Encodings for
+> QAOA-Based Multi-Flow Restoration," manuscript under review, 2026.
 
 When several flows must be rerouted after a link, node or SRLG failure, they compete for the remaining
 capacity. We formulate their joint restoration as an unsplittable candidate-path assignment problem for
@@ -52,7 +52,7 @@ git diff --stat            # no change means the stored results reproduce the pa
 `experiments/run_all.sh` runs everything in order. Approximate times are for a 6–8-core laptop.
 
 Script and result file names use experiment IDs:
-- **E1–E8:** the experiments in the table below. E5, the hardware runs, lives in `hardware/`. Table II of
+- **E1–E10:** the experiments in the table below. E5, the hardware runs, lives in `hardware/`. Table II of
   the paper lists what each experiment covers.
 - **P2:** a design study on development instances only, which fixed the capacity encoding before any
   evaluation run.
@@ -63,6 +63,9 @@ Script and result file names use experiment IDs:
 | `p2_capacity_encoding_choice.py` | Sec. III: penalty-term growth, slack-qubit cost, unbalanced ground states | ~1 min |
 | `e2_train.py`, `e2_benchmark.py` | Fig. 2, Sec. V-A: encodings vs. baselines (192 instances, F = 3–6) | ~2.5 h, plus ~1.5 days for one-hot at F = 6 (24 qubits); resumable |
 | `e8_sensitivity.py` | Sec. V-A: robustness to optimization budget, restarts and penalty weights | ~20 min |
+| `build_times.py` | Sec. III: time to enumerate minimal sets and expand the Hamiltonian (K = 4, F = 3–6) | ~2 min |
+| `e9_objective_sensitivity.py` | Sec. V-A: robustness to the drop-cost factor and the pre-routing order | ~2 min |
+| `e10_k8.py all --workers N` | Sec. V-A: the encoding ranking at K = 8 (48 instances, F = 3, 9 vs. 24 qubits) | ~64 CPU-hours (~16 h with 4 workers, ~3 GB RAM each); resumable |
 | `e7_unbalanced.py` | Table I, Sec. V-B: exact vs. unbalanced penalty | ~5 min |
 | `e3_resources.py` (K = 4 and K = 8, F ≤ 6) | Fig. 3a, Sec. V-C: qubits and compiled two-qubit gates | ~3 h (K = 8, F = 5–6 dominates) |
 | `e6_candidate_restriction.py` | Fig. 3b: candidate-restriction loss vs. K | <1 min |
@@ -84,6 +87,14 @@ The noiseless P(opt) values are then computed exactly from the state vector.
 - **How the one-hot F = 6 jobs were run:** on two Windows machines with the pinned environment (66 and 30
   jobs). Each machine's raw output is kept in `results/e2_f6onehot_laptop_raw.csv` and
   `results/e2_f6onehot_lab_raw.csv`. The 10 jobs computed on both machines agree bit for bit.
+- **E10 (K = 8):** `e10_k8.py all` runs a self-test, trains the angles (at F = 2), runs the 144
+  (instance, encoding) jobs in parallel and merges them. It skips finished jobs, so an interrupted run
+  resumes. The steps also exist as separate modes (`train`, `jobs`, `job N`, `classical`, `merge`), so
+  several machines can share the jobs. The stored results were computed on Linux. The self-test reruns a
+  published K = 4 job: every deterministic value (transferred angles, simulated annealing) reproduces to
+  ~1e-16 across operating systems. After the 50-step COBYLA refinement, last-digit floating-point
+  differences can lead the optimizer to a different, equally good point, so refined P(opt) values can
+  differ in the third decimal on another platform.
 - **K = 8 term cap:** the exact-penalty Hamiltonian is expanded with a cap of 2·10⁵ terms. One binary
   instance at F = 6 exceeds it and is recorded as `exceeded` in `results/e3_resources_cover_k8.csv`.
 

@@ -4,7 +4,7 @@ title: "Encoding Matters: code and data"
 type: software
 license: MIT
 repository-code: "https://github.com/e-amponsah/qaoa-multiflow-restoration"
-date-released: 2026-11-15
+date-released: 2026-11-26
 authors:
   - given-names: Elliot
     family-names: Amponsah
@@ -16,7 +16,11 @@ authors:
     family-names: Boakye
   - given-names: Prince Winston
     family-names: Ashiagbor
-  - given-names: Maxine
+  - given-names: Frederica Efia Birago
+    family-names: Owusu
+  - given-names: Juliet
+    family-names: Arthur
+  - given-names: Maxine Ama
     family-names: Vroom
   - given-names: Dickson Marfo
     family-names: Fosu
@@ -26,7 +30,7 @@ authors:
     family-names: Kponyo
 preferred-citation:
   type: unpublished
-  title: "Encoding Matters: Exact Capacity Penalties and Qubit Encodings for QAOA-Based Multi-Flow Failure Restoration"
+  title: "Encoding Matters: Exact Capacity Penalties and Qubit Encodings for QAOA-Based Multi-Flow Restoration"
   notes: "Manuscript under review."
   year: 2026
   authors:
@@ -40,7 +44,11 @@ preferred-citation:
       family-names: Boakye
     - given-names: Prince Winston
       family-names: Ashiagbor
-    - given-names: Maxine
+    - given-names: Frederica Efia Birago
+      family-names: Owusu
+    - given-names: Juliet
+      family-names: Arthur
+    - given-names: Maxine Ama
       family-names: Vroom
     - given-names: Dickson Marfo
       family-names: Fosu
